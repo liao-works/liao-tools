@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, AlertTriangle, Calculator, Download, Loader2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +10,10 @@ import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FileOpenDialog } from '@/components/common/FileOpenDialog';
+import { useIsPageActive, useIsPageActiveRef } from '@/components/layout/PageActiveContext';
+import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import {
   taxApi,
@@ -60,14 +63,21 @@ export function CalcTab() {
 
   const [hasData, setHasData] = useState<boolean | null>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isActive = useIsPageActive();
+  const isActiveRef = useIsPageActiveRef();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const updateTask = useBackgroundTaskStore((s) => s.updateTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
 
   useEffect(() => {
+    if (!isActive || hasData === true) return;
     let active = true;
     taxApi.checkDataExists()
       .then((exists) => { if (active) setHasData(exists); })
       .catch(() => { if (active) setHasData(null); });
     return () => { active = false; };
-  }, []);
+  }, [isActive, hasData]);
 
   const handleCalc = async () => {
     const validation = validateTaxHsCode(code, false);
@@ -129,6 +139,12 @@ export function CalcTab() {
     setBatchLoading(true);
     setProgress(0);
     setBatchResult(null);
+    startTask({
+      id: 'tax-calc-batch',
+      label: '关税批量试算',
+      route: '/tax?tab=calc',
+      progress: 0,
+    });
     try {
       const data = await taxApi.calcBatch(filePath, {
         destination,
@@ -137,18 +153,26 @@ export function CalcTab() {
         exchangeRate: parseNumber(exchangeRate, 1),
         vatRate: parseNumber(vatRate, 20),
       }, (current, total) => {
+        const pct = total > 0 ? Math.round((current / total) * 100) : 0;
         setProgress(total > 0 ? (current / total) * 100 : 0);
+        updateTask('tax-calc-batch', { progress: pct, detail: `${current}/${total}` });
       });
       setBatchResult(data);
-      if (data.outputPath) setShowResultFileDialog(true);
+      if (data.outputPath && isActiveRef.current) setShowResultFileDialog(true);
       toast({
         title: '试算完成',
         description: `成功 ${data.success} 条，失败 ${data.failed} 条`,
+        action: !isActiveRef.current ? (
+          <ToastAction altText="查看结果" onClick={() => navigate('/tax?tab=calc')}>
+            查看结果
+          </ToastAction>
+        ) : undefined,
       });
     } catch (error) {
       console.error('批量试算失败:', error);
       toast({ title: '批量试算失败', description: queryErrorMessage(error), variant: 'destructive' });
     } finally {
+      finishTask('tax-calc-batch');
       setBatchLoading(false);
     }
   };

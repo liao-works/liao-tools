@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { withUsage } from '@/lib/api/usage';
-import type { TaxTariff, TaxVersionInfo } from '@/types';
+import type { TaxBatchCodeItem, TaxTariff, TaxVersionInfo } from '@/types';
 
 
 export interface TaxPreviewSummary {
@@ -109,6 +109,24 @@ export const taxApi = {
       console.error('模糊查询失败:', error);
       throw error;
     }
+  },
+
+  /**
+   * 批量精确查询（粘贴编码列表，严格按输入顺序返回，保留重复与空行）
+   */
+  async batchQueryCodes(codes: string[]): Promise<TaxBatchCodeItem[]> {
+    const nonBlankCount = codes.filter((c) => c.trim().length > 0).length;
+    return withUsage(
+      { tool: 'tax', action: 'query', items: nonBlankCount },
+      () => invoke<TaxBatchCodeItem[]>('tax_batch_query_codes', { codes }),
+    );
+  },
+
+  /**
+   * 将粘贴查询的结果按原顺序导出为 Excel
+   */
+  async exportCodeResults(codes: string[], outputPath: string): Promise<string> {
+    return invoke<string>('tax_export_code_results', { codes, outputPath });
   },
 
   /**

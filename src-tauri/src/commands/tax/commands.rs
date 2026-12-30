@@ -10,7 +10,7 @@ use crate::commands::tax::scraper::TaxScraper;
 use crate::commands::tax::preview::{self, PreviewSummary, PreviewRate};
 use crate::commands::tax::signed::{self, SignedReviewResult};
 use crate::commands::tax::ni_review::{self, NiReviewReport};
-use crate::models::tax::{BatchResult, TaxTariff, TaxVersionInfo, UpdateResult};
+use crate::models::tax::{BatchResult, TaxBatchCodeItem, TaxTariff, TaxVersionInfo, UpdateResult};
 use tauri::Emitter;
 use tauri_plugin_opener::OpenerExt;
 use log::{info, warn};
@@ -108,6 +108,43 @@ pub async fn tax_fuzzy_search(
     
     let limit = limit.unwrap_or(10).min(100);
     TaxQuery::fuzzy_search(&db, &query, limit).map_err(|e| e.to_string())
+}
+
+/// 批量精确查询（粘贴编码列表，严格按输入顺序返回，保留重复与空行）
+#[tauri::command]
+pub async fn tax_batch_query_codes(
+    codes: Vec<String>,
+    app_handle: tauri::AppHandle,
+) -> Result<Vec<TaxBatchCodeItem>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let db = TaxDatabase::new(&app_handle).map_err(|e| e.to_string())?;
+        db.ensure_has_data().map_err(|e| e.to_string())?;
+        TaxQuery::batch_exact_search(&db, &codes).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// 将粘贴查询的结果按原顺序导出为 Excel
+#[tauri::command]
+pub async fn tax_export_code_results(
+    codes: Vec<String>,
+    output_path: String,
+    app_handle: tauri::AppHandle,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let db = TaxDatabase::new(&app_handle).map_err(|e| e.to_string())?;
+        db.ensure_has_data().map_err(|e| e.to_string())?;
+        let items = TaxQuery::batch_exact_search(&db, &codes).map_err(|e| e.to_string())?;
+        let pairs: Vec<(String, Option<TaxTariff>)> = items
+            .into_iter()
+            .map(|item| (item.normalized_code.unwrap_or(item.input), item.tariff))
+            .collect();
+        TaxExcelProcessor::write_results(&output_path, &pairs).map_err(|e| e.to_string())?;
+        Ok(output_path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// 批量查询（Excel文件）

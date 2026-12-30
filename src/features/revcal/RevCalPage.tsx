@@ -1,7 +1,10 @@
 import { FeatureHeader } from '@/components/layout/FeatureHeader';
 import { TutorialLink } from '@/components/common/TutorialLink';
+import { useIsPageActiveRef } from '@/components/layout/PageActiveContext';
+import { mergeRetry, retryCodes } from './retry';
 import { useState } from 'react';
-import { Calculator, Download, FileSpreadsheet, Loader2, Plus, Search, Trash2, ExternalLink, SlidersHorizontal } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Calculator, Download, FileSpreadsheet, Loader2, Plus, Search, Square, Trash2, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -23,14 +26,16 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { revCalApi } from '@/lib/api/revcal';
 import { openFileWithShell } from '@/lib/file-opener';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import type { RevCalProduct, RevCalQueryResult } from '@/types';
 
-/** Boutique Amazon 国家选项（与官方 revcalpublic 下拉一致，16 国，接口实测全部可用） */
+/** Boutique Amazon 国家选项（与官方 revcalpublic 下拉一致，16 国） */
 const COUNTRY_OPTIONS = [
   { value: 'GB' },
   { value: 'DE' },
@@ -74,12 +79,16 @@ function ProductImage({ url }: { url: string | null }) {
 }
 
 export function RevCalPage() {
+  const [source, setSource] = useState('amazon');
+  const useApify = source !== 'amazon';
+  const apifySlot = source.startsWith('apify-') ? Number(source.slice(6)) : undefined;
   const [countryCode, setCountryCode] = useState('GB');
   const [splitDimensions, setSplitDimensions] = useState(false);
   const [singleCode, setSingleCode] = useState('');
   const [batchCodes, setBatchCodes] = useState('');
   const [querying, setQuerying] = useState(false);
   const [batchRunning, setBatchRunning] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0, code: '', status: '' });
   const [results, setResults] = useState<RevCalQueryResult[]>([]);
   const [exporting, setExporting] = useState(false);
@@ -89,6 +98,11 @@ export function RevCalPage() {
   const [sortKey, setSortKey] = useState<'code' | 'price' | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isActiveRef = useIsPageActiveRef();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const updateTask = useBackgroundTaskStore((s) => s.updateTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
 
   const handleSingleSearch = async () => {
     const keywords = singleCode.trim();
@@ -100,6 +114,12 @@ export function RevCalPage() {
     setFilterText('');
     setOnlyFailed(false);
     try {
+      if (useApify) {
+        const result = await revCalApi.batchSearch([keywords], countryCode, undefined, true, apifySlot);
+        setResults(result.results);
+        if (result.results[0]?.error) toast({ title: '查询失败', description: result.results[0].error, variant: 'destructive' });
+        return;
+      }
       const products = await revCalApi.search(keywords, countryCode);
       setResults([{ code: keywords, products, error: null }]);
       if (products.length === 0) {
@@ -137,8 +157,8 @@ export function RevCalPage() {
     }
   };
 
-  const handleBatchSearch = async () => {
-    const raw = batchCodes
+  const handleBatchSearch = async (resume = false) => {
+    const raw = resume ? retryCodes(results) : batchCodes
       .split('\n')
       .map((c) => c.trim())
       .filter(Boolean);
@@ -149,23 +169,57 @@ export function RevCalPage() {
       return;
     }
     setBatchRunning(true);
+    setStopping(false);
     setFilterText('');
     setOnlyFailed(false);
     setProgress({ current: 0, total: codes.length, code: '', status: '' });
+    startTask({
+      id: 'revcal-batch',
+      label: '商品查询',
+      route: '/revcal',
+      progress: 0,
+      detail: `0/${codes.length}`,
+    });
     try {
       const result = await revCalApi.batchSearch(codes, countryCode, (p) => {
         setProgress({ current: p.current, total: p.total, code: p.code, status: p.status });
-      });
-      setResults(result.results);
+        const pct = p.total > 0 ? Math.round((p.current / p.total) * 100) : 0;
+        const prefix = p.status.startsWith('retry') ? '补查 ' : '';
+        updateTask('revcal-batch', { progress: pct, detail: `${prefix}${p.current}/${p.total}` });
+      }, useApify, apifySlot);
+      setResults(resume ? mergeRetry(results, result.results) : result.results);
+      const pending = result.results.filter(r => r.error?.startsWith('未查询：')).length;
+      const hits = result.results.filter(r => r.products.length > 0).length;
       const dupNote = raw.length > codes.length ? `（已去除 ${raw.length - codes.length} 个重复）` : '';
+      const countNote = result.cancelled
+        ? `已完成 ${result.total}/${codes.length} 条：成功 ${result.success} 条，未找到/失败 ${result.failed} 条`
+        : `命中 ${hits}，未找到 ${result.success - hits}，失败 ${result.failed - pending}，未查询 ${pending}${dupNote}`;
       toast({
-        title: '批量查询完成',
-        description: `成功 ${result.success} 条，未找到/失败 ${result.failed} 条${dupNote}`,
+        title: result.cancelled ? '批量查询已停止' : pending ? '批量查询暂停' : '批量查询完成',
+        description: countNote,
+        action: !isActiveRef.current ? (
+          <ToastAction altText="查看结果" onClick={() => navigate('/revcal')}>
+            查看结果
+          </ToastAction>
+        ) : undefined,
       });
     } catch (error) {
       toast({ title: '批量查询失败', description: String(error), variant: 'destructive' });
     } finally {
+      finishTask('revcal-batch');
       setBatchRunning(false);
+      setStopping(false);
+    }
+  };
+
+  const handleCancelBatch = async () => {
+    if (!batchRunning || stopping) return;
+    setStopping(true);
+    try {
+      await revCalApi.cancelBatch();
+    } catch (error) {
+      setStopping(false);
+      toast({ title: '停止请求失败', description: String(error), variant: 'destructive' });
     }
   };
 
@@ -206,7 +260,7 @@ export function RevCalPage() {
         {
           key: `err-${result.code}-${result.error ?? 'notfound'}`,
           code: result.code,
-          status: result.error ? '查询失败' : '未找到',
+          status: result.error?.startsWith('未查询：') ? '未查询' : result.error ? '查询失败' : '未找到',
           error: result.error,
           product: null as RevCalProduct | null,
         },
@@ -282,6 +336,26 @@ export function RevCalPage() {
         </Select>
       </div>
 
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span>数据来源</span>
+        <Select value={source} disabled={batchRunning || querying} onValueChange={value => {
+          setSource(value);
+          setResults([]);
+          setSelectedProduct(null);
+          setOnlyFailed(false);
+          setFilterText('');
+        }}>
+          <SelectTrigger className="w-64" aria-label="数据来源"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="amazon">Amazon 收益计算器</SelectItem>
+            <SelectItem value="apify">Apify 包装查询（自动轮转账号）</SelectItem>
+            {[1, 2, 3, 4].map(id => (
+              <SelectItem key={id} value={`apify-${id}`}>Apify · 账号 {id}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {useApify && <span className="text-muted-foreground">仅查 ASIN，{apifySlot ? `仅使用账号 ${apifySlot}，不会自动换号` : '后台自动轮转本机已配置的 Apify 免费账号'}。包装尺寸以厘米计，毛重以克计。切换来源将清空结果。</span>}
+      </div>
       <div className="lt-product-search-grid">
         {/* 单码查询 */}
         <Card>
@@ -290,7 +364,7 @@ export function RevCalPage() {
               <Search className="h-4 w-4" />
               单码查询
             </CardTitle>
-            <CardDescription>输入 ASIN / UPC / EAN / ISBN 或商品关键词</CardDescription>
+            <CardDescription>{useApify ? '输入 10 位 ASIN' : '输入 ASIN / UPC / EAN / ISBN 或商品关键词'}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex gap-2">
@@ -299,7 +373,7 @@ export function RevCalPage() {
                 value={singleCode}
                 onChange={(e) => setSingleCode(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !querying) void handleSingleSearch();
+                  if (e.key === 'Enter' && !querying && !batchRunning) void handleSingleSearch();
                 }}
               />
               <Button onClick={() => void handleSingleSearch()} disabled={querying || batchRunning}>
@@ -317,7 +391,7 @@ export function RevCalPage() {
               <Calculator className="h-4 w-4" />
               批量查询
             </CardTitle>
-            <CardDescription>每行一个编码，或从 Excel 导入（第一列），逐条查询（约 1 条/秒）</CardDescription>
+            <CardDescription>{useApify ? '每行一个 ASIN，或从 Excel 首列导入，每批最多 100 个' : '每行一个编码，或从 Excel 导入（第一列），逐条查询（约 1 条/秒）'}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <textarea
@@ -327,11 +401,11 @@ export function RevCalPage() {
               onChange={(e) => setBatchCodes(e.target.value)}
               disabled={batchRunning}
             />
-            {batchRunning && progress.total > 0 && (
+            {batchRunning && useApify && <p className="text-sm">Apify 正在查询 {progress.total} 个 ASIN，请勿重复提交。</p>}
+            {batchRunning && !useApify && progress.total > 0 && (
               <div className="space-y-1">
                 <Progress value={(progress.current / progress.total) * 100} />
                 <p className="text-xs text-muted-foreground">
-                  {progress.status.startsWith('retry') ? '补查 ' : ''}
                   {progress.current}/{progress.total}：{progress.code}
                 </p>
               </div>
@@ -345,6 +419,17 @@ export function RevCalPage() {
                 {batchRunning && <Loader2 className="h-4 w-4 animate-spin" />}
                 开始批量查询
               </Button>
+              {batchRunning && !useApify && (
+                <Button variant="destructive" onClick={() => void handleCancelBatch()} disabled={stopping}>
+                  <Square className="h-3.5 w-3.5" />
+                  {stopping ? '正在停止…' : '停止'}
+                </Button>
+              )}
+              {results.some(r => r.error) && (
+                <Button variant="outline" onClick={() => void handleBatchSearch(true)} disabled={batchRunning || querying}>
+                  补查失败和未查询项
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -365,7 +450,7 @@ export function RevCalPage() {
           <div>
             <CardTitle className="text-base">查询结果</CardTitle>
             <CardDescription>
-              {results.length === 0 ? '结果将显示在这里' : `已查询 ${results.length} 个编码，${foundCount} 个编码找到商品`}
+              {results.length === 0 ? '结果将显示在这里' : `共 ${results.length} 个编码，${foundCount} 个编码找到商品`}
             </CardDescription>
           </div>
           <div className="flex gap-2">
@@ -373,7 +458,7 @@ export function RevCalPage() {
               variant="outline"
               size="sm"
               onClick={() => {setResults([]);setSelectedProduct(null);setFilterText('');setOnlyFailed(false);}}
-              disabled={results.length === 0}
+              disabled={batchRunning || querying || results.length === 0}
             >
               <Trash2 className="h-4 w-4" />
               清空
@@ -396,7 +481,7 @@ export function RevCalPage() {
               <div className="lt-product-stats">
                 <div><small>查询编码</small><strong>{results.length}</strong></div>
                 <div><small>命中编码</small><strong>{foundCount}</strong></div>
-                <div><small>未找到或失败</small><strong>{results.length - foundCount}</strong></div>
+                <div><small>未命中或未查询</small><strong>{results.length - foundCount}</strong></div>
                 <div><small>商品结果</small><strong>{rows.filter(row => row.product).length}</strong></div>
               </div>
               {/* 筛选工具栏 */}
@@ -442,7 +527,7 @@ export function RevCalPage() {
                         <TableHead className="text-right whitespace-nowrap">重量</TableHead>
                       </>
                     ) : (
-                      <TableHead className="whitespace-nowrap">Dimensions du produit</TableHead>
+                      <TableHead className="whitespace-nowrap">{useApify ? '包装尺寸和毛重' : 'Dimensions du produit'}</TableHead>
                     )}
                     <TableHead
                       className="cursor-pointer select-none text-right whitespace-nowrap"

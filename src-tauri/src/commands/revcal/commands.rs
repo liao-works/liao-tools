@@ -1,7 +1,8 @@
-use crate::commands::revcal::batch::{run_batch, BatchConfig};
+use crate::commands::revcal::batch::{run_batch_cancellable, BatchConfig};
 use crate::commands::revcal::excel::{read_codes, write_results};
 use crate::models::revcal::{RevCalBatchResult, RevCalProduct, RevCalQueryResult};
 use crate::AppState;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 use tauri::{Emitter, Manager};
 
@@ -21,16 +22,26 @@ pub async fn revcal_search(
 }
 
 /// 批量查询：逐码顺序请求（约 0.8s/次 + 抖动），进度通过 revcal-batch-progress 事件上报；
-/// 首趟结束后自动对失败码补查 1 轮
+/// 遇到上游限流或暂停时保留剩余编码。
 #[tauri::command]
 pub async fn revcal_batch_search(
     codes: Vec<String>,
     country_code: String,
     app_handle: tauri::AppHandle,
     window: tauri::Window,
+    use_apify: Option<bool>,
+    apify_slot: Option<u8>,
 ) -> Result<RevCalBatchResult, String> {
-    let client = app_handle.state::<AppState>().revcal_client.clone();
-    let result = run_batch(
+    if apify_slot.is_some() || use_apify.unwrap_or(false) {
+        return super::apify::search(codes, &country_code, apify_slot).await;
+    }
+    let state = app_handle.state::<AppState>();
+    let client = state.revcal_client.clone();
+    let cancel_flag = state.revcal_cancel.clone();
+    let cancel_notify = state.revcal_cancel_notify.clone();
+    cancel_flag.store(false, Ordering::SeqCst);
+
+    let result = run_batch_cancellable(
         codes,
         country_code,
         |code: String, cc: String| {
@@ -39,7 +50,6 @@ pub async fn revcal_batch_search(
         },
         BatchConfig {
             request_delay: Duration::from_millis(800),
-            retry_failed_passes: 1,
         },
         |current, total, code, status| {
             let _ = window.emit(
@@ -52,9 +62,18 @@ pub async fn revcal_batch_search(
                 }),
             );
         },
+        Some((cancel_flag, cancel_notify)),
     )
     .await;
     Ok(result)
+}
+
+/// 通知正在运行的 revcal 批量查询尽快停止并保留已完成结果
+#[tauri::command]
+pub fn revcal_cancel_batch(app_handle: tauri::AppHandle) {
+    let state = app_handle.state::<AppState>();
+    state.revcal_cancel.store(true, Ordering::SeqCst);
+    state.revcal_cancel_notify.notify_waiters();
 }
 
 /// 从 Excel 第一列读取查询码（跳过表头，过滤空白行）

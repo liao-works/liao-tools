@@ -156,7 +156,7 @@ impl TaxExcelProcessor {
     }
 
     /// 写入查询结果到Excel
-    fn write_results(
+    pub(crate) fn write_results(
         output_path: &str,
         results: &[(String, Option<crate::models::tax::TaxTariff>)],
     ) -> Result<()> {

@@ -109,6 +109,22 @@ pub struct BatchResult {
     pub output_path: String,
 }
 
+/// 粘贴批量查询单行结果（严格按输入顺序返回，保留重复与空行）
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaxBatchCodeItem {
+    pub index: usize,
+    pub input: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub normalized_code: Option<String>,
+    /// "found" | "not_found" | "invalid" | "blank"
+    pub status: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tariff: Option<TaxTariff>,
+}
+
 /// 清单里可选的压缩快照资产；缺失时客户端按原始快照下载（向后兼容旧清单）。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompressedAsset {

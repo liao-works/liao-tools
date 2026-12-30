@@ -23,7 +23,9 @@ export const revCalApi = {
   async batchSearch(
     codes: string[],
     countryCode: string,
-    onProgress?: (progress: RevCalBatchProgress) => void
+    onProgress?: (progress: RevCalBatchProgress) => void,
+    useApify?: boolean,
+    apifySlot?: number
   ): Promise<RevCalBatchResult> {
     const unlisten = await listen<RevCalBatchProgress>('revcal-batch-progress', (event) => {
       onProgress?.(event.payload);
@@ -31,10 +33,17 @@ export const revCalApi = {
 
     try {
       return await withUsage({ tool: 'revcal', action: 'query', items: codes.length },
-        () => invoke<RevCalBatchResult>('revcal_batch_search', { codes, countryCode }));
+        () => invoke<RevCalBatchResult>('revcal_batch_search', { codes, countryCode, useApify, apifySlot }));
     } finally {
       unlisten();
     }
+  },
+
+  /**
+   * 通知正在进行的批量查询停止（保留已完成结果）
+   */
+  async cancelBatch(): Promise<void> {
+    return invoke('revcal_cancel_batch');
   },
 
   /**

@@ -5,7 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
+import { useIsPageActive } from '@/components/layout/PageActiveContext';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { taxApi } from '@/lib/api/tax';
 import { listen } from '@tauri-apps/api/event';
 import type { TaxTariff } from '@/types';
@@ -64,15 +66,20 @@ export function SingleQueryTab() {
   const [updateLogs, setUpdateLogs] = useState<UpdateLog[]>([]);
   const [showLogs, setShowLogs] = useState(false);
   const { toast } = useToast();
+  const isActive = useIsPageActive();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const updateTask = useBackgroundTaskStore((s) => s.updateTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
 
-  // 检查数据是否存在
+  // 检查数据是否存在（切回本页且尚未确认有数据时自动复查）
   useEffect(() => {
-    const checkData = async () => {
-      const exists = await taxApi.checkDataExists();
-      setHasData(exists);
-    };
-    checkData();
-  }, []);
+    if (!isActive || hasData === true) return;
+    let active = true;
+    taxApi.checkDataExists()
+      .then((exists) => { if (active) setHasData(exists); })
+      .catch(() => { if (active) setHasData(null); });
+    return () => { active = false; };
+  }, [isActive, hasData]);
 
   // 监听更新进度和日志事件
   useEffect(() => {
@@ -85,6 +92,10 @@ export function SingleQueryTab() {
       const progressListener = await listen<UpdateProgress>('update-progress', (event) => {
         if (!isMounted) return;
         setUpdateProgress(event.payload);
+        updateTask('tax-web-compare', {
+          progress: event.payload.progress,
+          detail: `${event.payload.code} ${event.payload.progress}%`,
+        });
         if (event.payload.progress === 100) {
           // 更新完成后2秒清除进度条和关闭日志窗口
           setTimeout(() => {
@@ -206,6 +217,13 @@ export function SingleQueryTab() {
   const handleAutoUpdate = async (tariff: TaxTariff, applyToDb: boolean) => {
     setUpdatingCode(tariff.code);
     setUpdateLogs([]); // 清空之前的日志
+    startTask({
+      id: 'tax-web-compare',
+      label: '税率网页比对',
+      route: '/tax',
+      progress: 0,
+      detail: tariff.code,
+    });
 
     try {
       const result = await taxApi.updateSingleRow(tariff.code, applyToDb);
@@ -241,6 +259,7 @@ export function SingleQueryTab() {
         variant: 'destructive',
       });
     } finally {
+      finishTask('tax-web-compare');
       setUpdatingCode(null);
     }
   };
@@ -501,8 +520,8 @@ export function SingleQueryTab() {
         </Card>
       )}
 
-      {/* 底部进度条 */}
-      {updateProgress && (
+      {/* 底部进度条（仅在本页签可见时显示，后台进度由顶栏统一承接） */}
+      {isActive && updateProgress && (
         <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4 z-50">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-2">
@@ -524,8 +543,8 @@ export function SingleQueryTab() {
         </div>
       )}
 
-      {/* 右下角日志窗口 */}
-      {showLogs && updateLogs.length > 0 && (
+      {/* 右下角日志窗口（仅在本页签可见时显示） */}
+      {isActive && showLogs && updateLogs.length > 0 && (
         <div className="fixed bottom-20 right-4 w-96 bg-background border rounded-lg shadow-lg z-50">
           <div className="flex items-center justify-between p-3 border-b">
             <h3 className="text-sm font-medium">比对日志</h3>

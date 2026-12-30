@@ -56,7 +56,8 @@ pub fn write_results(
     let mut row: u32 = 1;
     for result in results {
         let (status, error) = if let Some(err) = &result.error {
-            ("查询失败", Some(err.as_str()))
+            let status = if err.starts_with("未查询：") { "未查询" } else { "查询失败" };
+            (status, Some(err.as_str()))
         } else if result.found() {
             ("成功", None)
         } else {
@@ -297,6 +298,11 @@ mod tests {
                 products: vec![],
                 error: Some("网络错误".to_string()),
             },
+            RevCalQueryResult {
+                code: "PENDING".into(),
+                products: vec![],
+                error: Some("未查询：接口暂停".into()),
+            },
         ];
         let path = temp_path("status");
         write_results(&path, &results, false).expect("导出应成功");
@@ -309,6 +315,7 @@ mod tests {
         assert_eq!(row2[0], "BROKEN1");
         assert_eq!(row2[1], "查询失败");
         assert_eq!(row2[6], "网络错误");
+        assert_eq!(read_row(&path, 3)[1], "未查询");
     }
 
     #[test]

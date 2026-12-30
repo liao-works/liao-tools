@@ -1,17 +1,17 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-/// 单码查询失败的类型：限流（429/403）触发批量层全局降速，其余按普通失败处理
+/// 单码查询失败的类型：Paused 表示服务暂停，当前批次停止发出请求
 #[derive(Debug, Clone)]
 pub enum FetchError {
-    Throttled(String),
+    Paused(String),
     Other(String),
 }
 
 impl fmt::Display for FetchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            FetchError::Throttled(msg) => write!(f, "接口限流: {}", msg),
+            FetchError::Paused(msg) => write!(f, "{}", msg),
             FetchError::Other(msg) => write!(f, "{}", msg),
         }
     }
@@ -92,7 +92,7 @@ fn nz(v: Option<f64>) -> Option<f64> {
 }
 
 /// 收益计算器商品信息（对应 revcalpublic 页面 Étape 1 表格行）
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct RevCalProduct {
     pub asin: String,
     pub title: String,
@@ -158,6 +158,8 @@ pub struct RevCalBatchResult {
     pub total: usize,
     pub success: usize,
     pub failed: usize,
+    #[serde(default)]
+    pub cancelled: bool,
     pub results: Vec<RevCalQueryResult>,
 }
 
