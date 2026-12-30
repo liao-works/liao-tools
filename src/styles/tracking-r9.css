@@ -1,0 +1,1598 @@
+/* ============================================================
+   物流追踪生产级工作台样式 (R9)
+   严格消费 tokens.css / workspace.css 语义变量，亮/暗与全强调色自适应。
+   ============================================================ */
+
+.lt-track-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 14px;
+}
+
+/* ---------- 顶栏：单行对齐 + 分段切换 ---------- */
+.lt-track-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.lt-track-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lt-track-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lt-track-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: var(--primary-subtle);
+  color: var(--primary-fg);
+}
+
+.lt-track-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--foreground-emphasis);
+  white-space: nowrap;
+}
+
+.lt-track-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.lt-track-key-dot {
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 9999px;
+  background: var(--success);
+  flex: 0 0 auto;
+}
+
+/* ---------- 连接式分段控件 ---------- */
+.lt-track-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--muted);
+}
+
+.lt-track-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-segment-btn:hover {
+  color: var(--foreground);
+}
+
+.lt-track-segment-btn[aria-selected="true"],
+.lt-track-segment-btn[aria-pressed="true"],
+.lt-track-segment-btn.is-active {
+  background: var(--card);
+  color: var(--foreground-emphasis);
+  font-weight: 600;
+  box-shadow: var(--elevation-xs);
+}
+
+.lt-track-segment-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lt-track-segment-count {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-segment-btn[aria-selected="true"] .lt-track-segment-count,
+.lt-track-segment-btn[aria-pressed="true"] .lt-track-segment-count,
+.lt-track-segment-btn.is-active .lt-track-segment-count {
+  color: var(--primary-fg);
+}
+
+/* ---------- 一体化查询框（Omnibox） ---------- */
+.lt-track-composer {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--elevation-xs);
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+
+.lt-track-composer-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 16px;
+}
+
+.lt-track-composer-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  max-height: 112px;
+  padding: 6px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--foreground-emphasis);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-composer-input::placeholder {
+  font-family: var(--font-sans);
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+
+.lt-track-composer-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.lt-track-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-clear-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-clear-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lt-track-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-submit-btn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.lt-track-submit-btn:active:not(:disabled) {
+  background: var(--primary-active);
+}
+
+.lt-track-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lt-track-composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 9px 14px 9px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-composer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.lt-track-composer-summary {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.lt-track-composer-warn {
+  color: var(--warning-fg);
+  font-weight: 500;
+}
+
+.lt-track-composer-danger {
+  color: var(--danger-fg);
+  font-weight: 500;
+}
+
+.lt-track-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-left: auto;
+}
+
+.lt-track-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-text-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-text-btn.is-primary {
+  color: var(--primary-fg);
+}
+
+.lt-track-text-btn.is-primary:hover:not(:disabled) {
+  background: var(--primary-subtle);
+}
+
+.lt-track-text-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lt-track-composer-resolve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+  border-radius: 0 0 13px 13px;
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.lt-track-assign-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lt-track-assign-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-assign-select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ---------- 统一空状态画布 ---------- */
+.lt-track-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  min-height: 380px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: auto;
+}
+
+.lt-track-empty-hero {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 36px 28px 28px;
+  text-align: center;
+}
+
+.lt-track-empty-art {
+  width: min(360px, 100%);
+  height: auto;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.lt-track-empty-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-empty-desc {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+.lt-track-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.lt-track-capabilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.lt-track-capability {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 24px;
+  border-right: 1px solid var(--border);
+}
+
+.lt-track-capability:last-child {
+  border-right: 0;
+}
+
+.lt-track-capability-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-capability-head svg {
+  color: var(--primary-fg);
+  flex: 0 0 auto;
+}
+
+.lt-track-capability p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+/* ---------- 一体化主从工作台 ---------- */
+.lt-track-stale-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--warning-subtle);
+  color: var(--warning-subtle-fg);
+  font-size: 13px;
+}
+
+.lt-track-workbench {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 360px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: var(--elevation-xs);
+}
+
+.lt-track-wb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  min-height: 46px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  flex: 0 0 auto;
+}
+
+.lt-track-wb-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lt-track-wb-status {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-wb-body {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: 316px minmax(0, 1fr);
+}
+
+.lt-track-wb-body--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- 左侧队列 ---------- */
+.lt-track-queue {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+  background: var(--background);
+}
+
+.lt-track-queue-search {
+  position: relative;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  flex: 0 0 auto;
+}
+
+.lt-track-queue-search svg {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.lt-track-queue-search input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-queue-search input:focus {
+  border-color: var(--primary);
+  background: var(--card);
+}
+
+.lt-track-queue-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.lt-track-queue-item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px 10px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-queue-item:hover {
+  background: var(--hover);
+}
+
+.lt-track-queue-item[aria-pressed="true"] {
+  background: var(--primary-subtle);
+  border-left-color: var(--primary);
+}
+
+.lt-track-queue-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lt-track-queue-id {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-queue-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lt-track-queue-state.is-delivered { color: var(--success-fg); }
+.lt-track-queue-state.is-transit { color: var(--primary-fg); }
+.lt-track-queue-state.is-pending { color: var(--warning-fg); }
+.lt-track-queue-state.is-loading { color: var(--muted-foreground); }
+
+.lt-track-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex: 0 0 auto;
+}
+
+.lt-track-dot.is-delivered { background: var(--success); }
+.lt-track-dot.is-transit { background: var(--primary); }
+.lt-track-dot.is-pending { background: var(--warning); }
+.lt-track-dot.is-loading { background: var(--muted-foreground); }
+
+.lt-track-queue-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-queue-carrier {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-track-queue-time {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- 右侧运单档案 ---------- */
+.lt-track-dossier {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--card);
+}
+
+.lt-track-dossier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px 22px 12px;
+}
+
+.lt-track-dossier-identity {
+  min-width: 0;
+}
+
+.lt-track-dossier-id-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lt-track-dossier-id {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--foreground-emphasis);
+  word-break: break-all;
+}
+
+.lt-track-copy-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-copy-inline:hover {
+  background: var(--hover);
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-copy-inline.is-copied {
+  color: var(--success-fg);
+}
+
+.lt-track-dossier-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.lt-track-dossier-meta strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.lt-track-dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 状态与航线色带（无边框嵌套卡片，用浅色带形成层次） */
+.lt-track-status-band {
+  margin: 0 22px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--muted);
+}
+
+.lt-track-status-band.is-delivered { background: var(--success-subtle); }
+.lt-track-status-band.is-pending { background: var(--warning-subtle); }
+
+.lt-track-status-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.lt-track-status-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.lt-track-status-icon {
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+
+.lt-track-status-icon.is-delivered { color: var(--success-fg); }
+.lt-track-status-icon.is-transit { color: var(--primary-fg); }
+.lt-track-status-icon.is-pending { color: var(--warning-fg); }
+.lt-track-status-icon.is-loading { color: var(--muted-foreground); }
+
+.lt-track-status-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-status-desc {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+.lt-track-status-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-status-eta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: 0 0 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-status-eta span {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.lt-track-status-eta strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+/* 水平航线进度图 */
+.lt-track-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 0;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.lt-track-route-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lt-track-route-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex: 0 0 auto;
+  background: var(--foreground-emphasis);
+}
+
+.lt-track-route-dot.is-transfer {
+  background: var(--card);
+  border: 2px solid var(--muted-foreground);
+}
+
+.lt-track-route-dot.is-end {
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+
+.lt-track-route-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-route-role {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.lt-track-route-line {
+  flex: 1 1 28px;
+  min-width: 24px;
+  max-width: 96px;
+  height: 1px;
+  margin: 0 10px;
+  background: var(--border-strong);
+}
+
+/* 货量与船舶键值行 */
+.lt-track-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-specs strong {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-pending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.lt-track-notes {
+  margin: 10px 22px 0;
+  padding: 9px 13px;
+  border-left: 3px solid var(--warning);
+  background: var(--warning-subtle);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--warning-subtle-fg);
+}
+
+.lt-track-notes p {
+  margin: 0;
+}
+
+.lt-track-notes p + p {
+  margin-top: 4px;
+}
+
+/* 详情分区（以留白和 1px 细线分隔，拒绝套娃边框盒） */
+.lt-track-section {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+.lt-track-section + .lt-track-section {
+  margin-top: 0;
+}
+
+.lt-track-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lt-track-section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground-emphasis);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-section-hint {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+/* 集装箱交互清单 */
+.lt-track-containers {
+  border-top: 1px solid var(--border);
+}
+
+.lt-track-container-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-container-row.is-clickable {
+  cursor: pointer;
+}
+
+.lt-track-container-row.is-clickable:hover {
+  background: var(--hover);
+}
+
+.lt-track-container-row.is-selected {
+  background: var(--primary-subtle);
+  border-left-color: var(--primary);
+}
+
+.lt-track-container-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.lt-track-container-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.lt-track-container-id strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-container-spec {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.lt-track-container-status {
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.lt-track-container-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 分段航程清单 */
+.lt-track-voyages {
+  border-top: 1px solid var(--border);
+}
+
+.lt-track-voyage-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-voyage-idx {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.lt-track-voyage-vessel {
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+  overflow-wrap: anywhere;
+}
+
+.lt-track-voyage-place {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.lt-track-voyage-detail {
+  color: var(--muted-foreground);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lt-track-voyage-detail.is-planned {
+  color: var(--warning-fg);
+}
+
+/* 运输轨迹时间线 */
+.lt-track-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lt-track-event {
+  display: grid;
+  grid-template-columns: 148px 22px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: stretch;
+}
+
+.lt-track-event-time {
+  padding: 0 0 18px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-event-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.lt-track-event-rail::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--border-strong);
+}
+
+.lt-track-event:last-child .lt-track-event-rail::before {
+  display: none;
+}
+
+.lt-track-event-node {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 9999px;
+  background: var(--muted-foreground);
+  flex: 0 0 auto;
+}
+
+.lt-track-event.is-latest .lt-track-event-node {
+  width: 11px;
+  height: 11px;
+  margin-top: 5px;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-subtle);
+}
+
+.lt-track-event.is-planned .lt-track-event-node {
+  background: var(--card);
+  border: 2px solid var(--warning);
+}
+
+.lt-track-event-body {
+  padding: 0 0 18px;
+  min-width: 0;
+}
+
+.lt-track-event-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--foreground-emphasis);
+  overflow-wrap: anywhere;
+}
+
+.lt-track-event.is-planned .lt-track-event-desc {
+  color: var(--foreground);
+  font-weight: 400;
+}
+
+.lt-track-event-plan-flag {
+  margin-right: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warning-fg);
+}
+
+.lt-track-event-place {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+/* ---------- 费用明细 Popover ---------- */
+.lt-track-cost-list {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-cost-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lt-track-cost-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- 内嵌浏览器壳 ---------- */
+.lt-track-embed {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 380px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: var(--elevation-xs);
+}
+
+.lt-track-embed-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+  flex: 0 0 auto;
+}
+
+.lt-track-embed-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.lt-track-embed-site {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-embed-href {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.lt-track-embed-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 38%;
+  background: var(--primary);
+  animation: lt-track-progress-slide 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes lt-track-progress-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* ---------- 船司名录 ---------- */
+.lt-track-dir {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+
+.lt-track-dir-controls {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.lt-track-dir-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lt-track-dir-search {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.lt-track-dir-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.lt-track-dir-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--foreground-emphasis);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-dir-search input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-subtle);
+  background: var(--card);
+}
+
+.lt-track-dir-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.lt-track-dir-clear:hover {
+  background: var(--hover);
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-alpha-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.lt-track-alpha-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-alpha-btn:hover {
+  background: var(--hover);
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-alpha-btn.is-active {
+  background: var(--primary-subtle);
+  color: var(--primary-fg);
+  font-weight: 700;
+}
+
+.lt-track-dir-meta {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-track-dir-meta strong {
+  font-family: var(--font-mono);
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lt-track-carrier-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lt-track-carrier-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--elevation-xs);
+}
+
+.lt-track-carrier-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lt-track-carrier-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground-emphasis);
+}
+
+.lt-track-carrier-code {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.lt-track-carrier-en {
+  margin: 3px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.lt-track-carrier-direct {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--success-fg);
+}
+
+.lt-track-carrier-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.lt-track-dir-empty {
+  padding: 44px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1120px) {
+  .lt-track-dir-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lt-track-wb-body {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .lt-track-page {
+    height: auto;
+    min-height: 100%;
+  }
+  .lt-track-composer-main {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+  }
+  .lt-track-composer-controls {
+    justify-content: flex-end;
+  }
+  .lt-track-submit-btn {
+    flex: 1 1 auto;
+  }
+  .lt-track-composer-actions {
+    margin-left: 0;
+  }
+  .lt-track-capabilities {
+    grid-template-columns: 1fr;
+  }
+  .lt-track-capability {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lt-track-capability:last-child {
+    border-bottom: 0;
+  }
+  .lt-track-wb-body {
+    grid-template-columns: 1fr;
+  }
+  .lt-track-queue {
+    max-height: 240px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lt-track-dossier-head,
+  .lt-track-section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .lt-track-status-band,
+  .lt-track-notes {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .lt-track-status-eta {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .lt-track-voyage-row {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+  .lt-track-voyage-place,
+  .lt-track-voyage-detail {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+  .lt-track-event {
+    grid-template-columns: 18px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+  }
+  .lt-track-event-rail {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .lt-track-event-time {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 0 2px;
+    text-align: left;
+  }
+  .lt-track-event-body {
+    grid-column: 2;
+    grid-row: 2;
+    padding-bottom: 16px;
+  }
+  .lt-track-dir-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-track-embed-progress {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}

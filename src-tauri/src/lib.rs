@@ -7,6 +7,7 @@ use commands::alta::*;
 use commands::alta::database::DatabaseManager;
 use commands::cbm::commands::*;
 use commands::tracking::commands::*;
+use commands::tracking::embed::*;
 use commands::alta::matcher::HSCodeMatcher;
 use commands::excel::*;
 use commands::exchange::commands::{exchange_cn_parity, exchange_latest};
@@ -29,8 +30,10 @@ use commands::usage_stats::*;
 use commands::user_tools::*;
 use log::info;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use tauri::Manager;
+use tokio::sync::Notify;
 
 /// 应用状态
 pub struct AppState {
@@ -39,6 +42,8 @@ pub struct AppState {
     pub db_path: Arc<Mutex<PathBuf>>,
     /// revcal 公开接口客户端（全局复用连接池，避免每码重新 TLS 握手）
     pub revcal_client: Arc<commands::revcal::api::RevCalClient>,
+    pub revcal_cancel: Arc<AtomicBool>,
+    pub revcal_cancel_notify: Arc<Notify>,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -102,6 +107,8 @@ pub fn run() {
                 matcher,
                 db_path: Arc::new(Mutex::new(db_path)),
                 revcal_client,
+                revcal_cancel: Arc::new(AtomicBool::new(false)),
+                revcal_cancel_notify: Arc::new(Notify::new()),
             };
 
             // 设置状态
@@ -129,6 +136,8 @@ pub fn run() {
             tax_exact_search,
             tax_fuzzy_search,
             tax_batch_query,
+            tax_batch_query_codes,
+            tax_export_code_results,
             tax_download_template,
             tax_calc_estimate,
             tax_calc_batch,
@@ -154,7 +163,20 @@ pub fn run() {
             cbm_template,
             // Tracking commands
             tracking_batch_query,
+            commands::tracking::evergreen::tracking_evergreen_query,
+            commands::tracking::cul::tracking_cul_query,
+            commands::tracking::slg::tracking_slg_query,
+            commands::tracking::nnsl::tracking_nnsl_query,
+            commands::tracking::one::tracking_one_query,
+            commands::tracking::apify::tracking_hpl_available_at,
+            commands::tracking::apify::tracking_apify_query,
             tracking_export_results,
+            tracking_embed_open,
+            tracking_embed_set_bounds,
+            tracking_embed_set_visible,
+            tracking_embed_reload,
+            tracking_embed_back,
+            tracking_embed_close,
             // Shipping commands
             shipping_track_lookup,
             // Exchange commands
@@ -167,6 +189,7 @@ pub fn run() {
             // RevCal commands
             revcal_search,
             revcal_batch_search,
+            revcal_cancel_batch,
             revcal_read_excel_codes,
             revcal_export_excel,
             // Excel commands

@@ -1,12 +1,19 @@
 import { NavLink } from 'react-router-dom';
 import {
   BarChart3,
-  Home, Search, ShieldCheck, FileSpreadsheet, Wrench,
+  Home, Loader2, Search, ShieldCheck, FileSpreadsheet, Wrench,
   CheckCheck, Languages, Settings, Database, Calculator, PanelLeftClose, PanelLeftOpen, RefreshCw,
-  Boxes, PackageSearch, Ship, Coins, Type
+  Boxes, Ship, Coins, Type
 } from 'lucide-react';
 import { useDataUpdateStatusStore } from '@/stores/data-update-status-store';
 import { useAppUpdateStatusStore } from '@/stores/app-update-status-store';
+import { useTaxUpdateStore } from '@/stores/tax-update-store';
+import { useAltaUpdateStore } from '@/stores/alta-update-store';
+import {
+  getActivePathnames,
+  mergeActiveTasks,
+  useBackgroundTaskStore,
+} from '@/stores/background-task-store';
 
 interface SidebarProps { collapsed: boolean; onToggle: () => void; onNavigate?: () => void }
 
@@ -17,8 +24,7 @@ const groups = [
     { label: 'Alta 禁运查询', href: '/alta', icon: ShieldCheck },
     { label: 'Amazon 商品查询', href: '/revcal', icon: Calculator },
     { label: '体积 / 计费重', href: '/cbm', icon: Boxes },
-    { label: '运单轨迹', href: '/tracking', icon: PackageSearch },
-    { label: '船司查询', href: '/shipping', icon: Ship },
+    { label: '物流追踪', href: '/tracking', icon: Ship },
     { label: '汇率查询', href: '/exchange', icon: Coins },
   ] },
   { label: '文件处理', items: [
@@ -48,6 +54,18 @@ export function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProps) {
     ? (appLatestVersion ? `发现新版本 v${appLatestVersion}，需要更新应用` : '发现新版本，需要更新应用')
     : (collapsed ? '应用更新' : undefined);
 
+  const backgroundTasks = useBackgroundTaskStore((s) => s.tasks);
+  const taxDownloading = useTaxUpdateStore((s) => s.downloading);
+  const taxProgress = useTaxUpdateStore((s) => s.downloadProgress);
+  const altaUpdating = useAltaUpdateStore((s) => s.updating);
+  const activePathnames = getActivePathnames(
+    mergeActiveTasks(
+      backgroundTasks,
+      { downloading: taxDownloading, downloadProgress: taxProgress },
+      { updating: altaUpdating },
+    ),
+  );
+
   return (
     <aside className={['lt-sidebar', collapsed ? 'lt-sidebar--collapsed' : ''].join(' ')} aria-label="主导航">
       <div className="lt-brand">
@@ -64,14 +82,23 @@ export function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProps) {
         {groups.map(group => (
           <div className="lt-nav-group" key={group.label}>
             {!collapsed && <div className="lt-nav-label">{group.label}</div>}
-            {group.items.map(item => (
-              <NavLink key={item.href} to={item.href} end={item.href === '/'}
-                onClick={onNavigate} title={collapsed ? item.label : undefined}
-                className={({ isActive }) => ['lt-nav-item', isActive ? 'is-active' : ''].join(' ')}>
-                <item.icon size={18} strokeWidth={1.8} aria-hidden="true"/>
-                {!collapsed && <span>{item.label}</span>}
-              </NavLink>
-            ))}
+            {group.items.map(item => {
+              const hasActiveTask = activePathnames.has(item.href);
+              const itemTitle = hasActiveTask
+                ? (collapsed ? `${item.label}（后台运行中）` : '后台任务运行中')
+                : (collapsed ? item.label : undefined);
+              return (
+                <NavLink key={item.href} to={item.href} end={item.href === '/'}
+                  onClick={onNavigate} title={itemTitle}
+                  className={({ isActive }) => ['lt-nav-item', isActive ? 'is-active' : ''].join(' ')}>
+                  <item.icon size={18} strokeWidth={1.8} aria-hidden="true"/>
+                  {!collapsed && <span>{item.label}</span>}
+                  {hasActiveTask && (
+                    <Loader2 size={14} className="lt-nav-spinner animate-spin" aria-hidden="true" />
+                  )}
+                </NavLink>
+              );
+            })}
           </div>
         ))}
         <div className="lt-nav-group lt-nav-group--bottom">

@@ -1,14 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, Moon, Sun } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { CommandPalette } from './CommandPalette';
 import { BackgroundTaskIndicator } from './BackgroundTaskIndicator';
+import { KeepAlivePages, isKeepAlivePath } from './KeepAlivePages';
 import { UpdateDialog } from '@/components/UpdateDialog';
 import { checkForUpdates, loadUpdateSettings, updateLastCheckTime } from '@/lib/updater';
 import { useDarkMode } from '@/hooks/use-dark-mode';
 import { useDataUpdateStatusStore } from '@/stores/data-update-status-store';
 import { useAppUpdateStatusStore } from '@/stores/app-update-status-store';
+import { useEmbedOverlayStore } from '@/stores/embed-overlay-store';
 
 export function MainLayout() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('lt-sidebar-collapsed') === '1');
@@ -16,9 +18,29 @@ export function MainLayout() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [autoUpdateOpen, setAutoUpdateOpen] = useState(false);
   const promptedVersion = useRef<string | null>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  const scrollPositionsRef = useRef<Record<string, number>>({});
   const { isDark, toggleDarkMode } = useDarkMode();
   const navigate = useNavigate();
   const location = useLocation();
+  const prevPathRef = useRef(location.pathname);
+
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const prevPath = prevPathRef.current;
+    if (prevPath !== location.pathname) {
+      scrollPositionsRef.current[prevPath] = el.scrollTop;
+      prevPathRef.current = location.pathname;
+      el.scrollTop = scrollPositionsRef.current[location.pathname] ?? 0;
+    }
+  }, [location.pathname]);
+
+  const setOverlayBlocked = useEmbedOverlayStore((s) => s.setOverlayBlocked);
+  useEffect(() => {
+    setOverlayBlocked('main-overlay', commandOpen || autoUpdateOpen || mobileOpen);
+  }, [commandOpen, autoUpdateOpen, mobileOpen, setOverlayBlocked]);
+  useEffect(() => () => setOverlayBlocked('main-overlay', false), [setOverlayBlocked]);
 
   useEffect(() => { localStorage.setItem('lt-sidebar-collapsed', collapsed ? '1' : '0'); }, [collapsed]);
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
@@ -100,7 +122,10 @@ export function MainLayout() {
             <button type="button" className="lt-avatar" title="偏好设置" onClick={() => navigate('/settings')}>L</button>
           </div>
         </header>
-        <main className="lt-content" id="main-content"><Outlet/></main>
+        <main className="lt-content" id="main-content" ref={contentRef}>
+          <KeepAlivePages />
+          {!isKeepAlivePath(location.pathname) && <Outlet />}
+        </main>
       </div>
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)}/>
       <UpdateDialog open={autoUpdateOpen} onOpenChange={setAutoUpdateOpen} autoCheck/>

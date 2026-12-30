@@ -26,6 +26,40 @@ pub struct TrackingRow {
     pub estimated_delivery: String,
     /// 查询失败 / 未注册 / 额度不足等原因
     pub error: Option<String>,
+    pub sea: Option<SeaDetails>,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+pub struct SeaDetails {
+    #[serde(default)]
+    pub bill: String,
+    #[serde(default)]
+    pub transfers: Vec<String>,
+    pub loading: String,
+    pub discharge: String,
+    pub vessel: String,
+    pub weight: String,
+    pub volume: String,
+    pub quantity: String,
+    /// 柜号、柜型、当前状态、实际日期
+    pub containers: Vec<[String; 4]>,
+    #[serde(default)]
+    pub voyages: Vec<String>,
+    #[serde(default)]
+    pub notes: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct Shipment {
+    pub row: TrackingRow,
+    pub events: Vec<Event>,
+}
+#[derive(Serialize)]
+pub struct Event {
+    pub time: String,
+    pub place: String,
+    pub description: String,
+    pub planned: bool,
 }
 
 /// 批量查询结果

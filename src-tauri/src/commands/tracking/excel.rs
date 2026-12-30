@@ -21,16 +21,65 @@ pub fn export_results(rows: &[TrackingRow], output_path: &str) -> Result<()> {
         "最新事件",
         "位置",
         "运输天数",
-        "预计送达",
+        "预计送达 / 到港信息",
         "查询备注",
     ];
     for (col, header) in headers.iter().enumerate() {
         worksheet.write_with_format(0, col as u16, *header, &header_format)?;
     }
 
+    if rows.iter().any(|row| row.sea.is_some()) {
+        for (i, label) in [
+            "装货港",
+            "卸货港",
+            "船名航次",
+            "毛重",
+            "体积",
+            "件数",
+            "柜号 / 柜型 / 状态 / 日期",
+            "分段航程",
+            "查询提示",
+            "关联提单号",
+            "中转港",
+        ]
+        .iter()
+        .enumerate()
+        {
+            worksheet.write_with_format(0, 10 + i as u16, *label, &header_format)?;
+            worksheet.set_column_width(10 + i as u16, if i >= 6 { 80 } else { 26 })?;
+        }
+    }
     for (index, row) in rows.iter().enumerate() {
         let row_num = (index + 1) as u32;
         worksheet.write(row_num, 0, &row.number)?;
+        if let Some(d) = &row.sea {
+            worksheet.write(row_num, 19, &d.bill)?;
+            worksheet.write(row_num, 20, d.transfers.join(" → "))?;
+            worksheet.write(row_num, 17, d.voyages.join("\n"))?;
+            worksheet.write(row_num, 18, d.notes.join("\n"))?;
+            for (i, value) in [
+                &d.loading,
+                &d.discharge,
+                &d.vessel,
+                &d.weight,
+                &d.volume,
+                &d.quantity,
+            ]
+            .iter()
+            .enumerate()
+            {
+                worksheet.write(row_num, 10 + i as u16, value.as_str())?;
+            }
+            worksheet.write(
+                row_num,
+                16,
+                d.containers
+                    .iter()
+                    .map(|c| c.join(" / "))
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            )?;
+        }
         worksheet.write(row_num, 1, row.carrier.as_str())?;
         worksheet.write(row_num, 2, row.status.as_str())?;
         worksheet.write(row_num, 3, row.sub_status.as_str())?;

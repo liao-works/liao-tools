@@ -4,7 +4,19 @@
 //! 传入，不做持久化。接口限制：单批最多 40 票、3 请求/秒——批量时自动
 //! 分块并在请求间休眠。查询失败的单号保留原因，绝不静默丢弃。
 
+pub mod apify;
+mod cma;
+mod msc;
+mod hpl;
+mod carriers;
+pub mod cul;
+pub mod nnsl;
+pub mod slg;
+mod ocean;
 pub mod commands;
+pub mod embed;
+pub mod evergreen;
+pub mod one;
 pub mod excel;
 
 use crate::core::http::HttpClientBuilder;
@@ -88,6 +100,7 @@ fn empty_row(number: &str, error: String) -> TrackingRow {
         transit_days: None,
         estimated_delivery: String::new(),
         error: Some(error),
+        sea: None,
     }
 }
 
@@ -170,6 +183,7 @@ pub fn parse_accepted_row(item: &Value) -> TrackingRow {
             .and_then(Value::as_i64),
         estimated_delivery: estimated,
         error: None,
+        sea: None,
     }
 }
 

@@ -4,6 +4,14 @@ import { withUsage } from '@/lib/api/usage';
 
 /** 单号查询结果行 */
 export interface TrackingRow {
+  sea?: {
+    bill?: string; transfers?: string[];
+    loading: string; discharge: string; vessel: string;
+    weight: string; volume: string; quantity: string;
+    containers: [string, string, string, string][];
+    voyages?: string[];
+    notes?: string[];
+  } | null;
   number: string;
   /** 承运商名称（可能为空） */
   carrier: string;

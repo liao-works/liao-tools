@@ -26,37 +26,37 @@ export const SHIPPING_LINES_SOURCE_URL = 'https://www.5688.cn/ship';
 export const SHIPPING_LINES_CAPTURED_AT = '2026-10-19';
 
 export const SHIPPING_LINES: ShippingLine[] = [
-  { code: 'ONE', cn: '海洋网联船务', en: 'Ocean Network Express', official: 'https://www.one-line.com/', tracking: 'https://www.one-line.com/' },
-  { code: 'EMC', cn: '长荣海运', en: 'EVERGREEN MARINE CORPORATION', official: 'http://www.evergreen-marine.com/', tracking: 'http://www.shipmentlink.com/servlet/TDB1_CargoTracking.do' },
+  { code: 'ONE', cn: '海洋网联船务', en: 'Ocean Network Express', official: 'https://www.one-line.com/', tracking: 'https://ecomm.one-line.com/one-ecom/manage-shipment/cargo-tracking' },
+  { code: 'EMC', cn: '长荣海运', en: 'EVERGREEN MARINE CORPORATION', official: 'http://www.evergreen-marine.com/', tracking: 'https://ct.shipmentlink.com/servlet/TDB1_CargoTracking.do' },
   { code: 'HMM', cn: '韩新海运', en: 'HMM SHIPPING AGENCY CO.LTD', official: 'http://www.hmm21.com/', tracking: 'https://www.hmm21.com/e-service/general/DashBoard.do' },
-  { code: 'COSCO', cn: '中远海运', en: 'COSCO CONTAINER LINES CO., LTD.', official: 'http://lines.coscoshipping.com/home/', tracking: 'http://elines.coscoshipping.com/ebusiness/' },
-  { code: 'MSC', cn: '地中海航运', en: 'MEDITERRANEAN SHIPPING COMPANY S.A.', official: 'https://www.msc.com/', tracking: 'https://www.msc.com/cn' },
-  { code: 'CMA', cn: '达飞轮船', en: 'CMA CGM S.A.', official: 'https://www.cma-cgm.com/', tracking: 'https://www.cma-cgm.com/' },
-  { code: 'MSK', cn: '马士基', en: 'MAERSK-SEALAND', official: 'http://www.maerskline.com/zh-cn/', tracking: 'https://my.maerskline.com/' },
-  { code: 'YML', cn: '阳明海运', en: 'YANG MING MARINE TRANSPORT CORP.', official: 'http://www.yangming.com/', tracking: 'http://www.yangming.com/e-service/track_trace/track_trace_cargo_tracking.aspx' },
-  { code: 'OOCL', cn: '东方海外', en: 'ORIENT OVERSEAS CONTAINER LINES', official: 'http://www.oocl.com/', tracking: 'http://www.oocl.com/schi/' },
-  { code: 'HPL', cn: '赫伯罗特', en: 'HAPAG-LLOYD CONTAINER LINE', official: 'http://www.hapag-lloyd.com/', tracking: 'https://www.hapag-lloyd.com/en/online-business/tracing/tracing-by-container.html' },
+  { code: 'COSCO', cn: '中远海运', en: 'COSCO CONTAINER LINES CO., LTD.', official: 'http://lines.coscoshipping.com/home/', tracking: 'https://elines.coscoshipping.com/ebusiness/cargoTracking' },
+  { code: 'MSC', cn: '地中海航运', en: 'MEDITERRANEAN SHIPPING COMPANY S.A.', official: 'https://www.msc.com/', tracking: 'https://www.msc.com/en/track-a-shipment' },
+  { code: 'CMA', cn: '达飞轮船', en: 'CMA CGM S.A.', official: 'https://www.cma-cgm.com/', tracking: 'https://www.cma-cgm.com/ebusiness/tracking' },
+  { code: 'MSK', cn: '马士基', en: 'MAERSK-SEALAND', official: 'http://www.maerskline.com/zh-cn/', tracking: 'https://www.maersk.com/tracking/' },
+  { code: 'YML', cn: '阳明海运', en: 'YANG MING MARINE TRANSPORT CORP.', official: 'http://www.yangming.com/', tracking: 'https://www.yangming.com/en/ebusiness/cargo_tracking' },
+  { code: 'OOCL', cn: '东方海外', en: 'ORIENT OVERSEAS CONTAINER LINES', official: 'http://www.oocl.com/', tracking: 'https://www.oocl.com/eng/ourservices/eservices/cargotracking/Pages/cargotracking.aspx' },
+  { code: 'HPL', cn: '赫伯罗特', en: 'HAPAG-LLOYD CONTAINER LINE', official: 'https://www.hapag-lloyd.com/', tracking: 'https://www.hapag-lloyd.com/solutions/tracking/#/' },
   { code: 'WHL', cn: '万海航运', en: 'WAN HAI LINES LTD.', official: 'https://www.wanhai.com/', tracking: 'https://www.wanhai.com/' },
   { code: 'KMTC', cn: '高丽海运', en: 'KOREA MARINE TRANSPORT CO., LTD.', official: 'http://www.kmtc.co.kr/', tracking: 'http://www.ekmtc.com/' },
   { code: 'ZIM', cn: '以星航运', en: 'ZIM Integrated Shipping Services Ltd.', official: 'https://www.zim.com/', tracking: 'https://www.zim.com/tools/track-a-shipment' },
-  { code: 'CUL', cn: '中联航运', en: 'CHINA UNITED LINES,.LTD', official: 'http://www.culines.com/', tracking: 'http://www.culines.com/cnt/' },
+  { code: 'CUL', cn: '中联航运', en: 'CHINA UNITED LINES,.LTD', official: 'http://www.culines.com/', tracking: 'https://www.culines.com/site/bill' },
   { code: 'MCC', cn: 'MCC运输', en: 'Mercantile Cargo Consolidators (MCC)', official: 'https://www.sealandmaersk.com.cn/', tracking: 'https://www.sealandmaersk.com.cn/' },
   { code: 'PIL', cn: '太平船务', en: 'PACIFIC INTERNATIONAL LINES (PTE) LTD.', official: 'http://www.pilship.com/', tracking: 'https://www.pilship.com/en-our-track-and-trace-pil-pacific-international-lines/120.html' },
   { code: 'SML', cn: '森罗商船', en: 'SM LINE Corp.', official: 'https://smlines.com/cn/', tracking: 'https://esvc.smlines.com/smline/CUP_HOM_3301.do' },
   { code: 'IAL', cn: '运达航运', en: 'INTERASIA LINE', official: 'http://www.interasia.cc/', tracking: 'http://www.interasia.cc/' },
-  { code: 'TSL', cn: '德翔海运', en: 'T.S.LINES CO., LTD', official: 'http://www.tslines.com/', tracking: 'https://www.tslines.com.cn/cn/tracking' },
+  { code: 'TSL', cn: '德翔海运', en: 'T.S.LINES CO., LTD', official: 'https://www.tslines.com/', tracking: 'https://www.tslines.com.cn/cn/tracking' },
   { code: 'ASL', cn: '亚海航运', en: 'ASEAN SEAS LINE CO., LIMITED', official: 'http://www.line-asl.com/', tracking: 'http://nj.gzwhir.com:8001/axe201407097458/wmfw/index_18.aspx?cid=61' },
   { code: 'RCL', cn: '宏海箱运', en: 'REGIONAL CONTAINER LINES', official: 'http://www.rclgroup.com/', tracking: 'http://www.rclgroup.com/' },
   { code: 'SITC', cn: '海丰国际', en: 'SITC INTERNATIONAL HOLDINGS CO., LTD.', official: 'https://www.sitcline.com/', tracking: 'https://ebusiness.sitcline.com/#/home' },
-  { code: 'APL', cn: '美国总统', en: 'AMERICAN PRESIDENT LINES LIMITED', official: 'https://www.apl.com/', tracking: 'https://www.apl.com/wps/portal/apl/apl-home/etools/tracking' },
-  { code: 'MATSON', cn: '美森轮船', en: 'MATSON NAVIGATION COMPANY', official: 'http://www.matson.com/', tracking: 'https://www.matson.com/vcsc/VisibilityController' },
+  { code: 'APL', cn: '美国总统', en: 'AMERICAN PRESIDENT LINES LIMITED', official: 'https://www.apl.com/', tracking: 'https://www.apl.com/ebusiness/tracking' },
+  { code: 'MATSON', cn: '美森轮船', en: 'MATSON NAVIGATION COMPANY', official: 'https://www.matson.com/', tracking: 'https://www.matson.com/shipment-tracking.html' },
   { code: 'MOL', cn: '商船三井', en: 'MITSUI O.S.K. LINES LTD.', official: 'http://www.mol.co.jp/', tracking: 'http://cms.molpower.com/' },
-  { code: 'CNC', cn: '正利航运', en: 'CHENG LIE NAVIGATION (HONG KONG) CO., LTD.', official: 'http://www.cnc-line.com/', tracking: 'http://www.cnc-line.com/' },
+  { code: 'CNC', cn: '正利航运', en: 'CHENG LIE NAVIGATION (HONG KONG) CO., LTD.', official: 'https://www.cnc-line.com/', tracking: 'https://www.cnc-line.com/ebusiness/tracking' },
   { code: 'CCL', cn: '中通海运', en: 'CENTRANS INTERNATIONAL MARINE SHIPPING CO.,LTD', official: 'http://www.centrans-ccl.com/', tracking: 'http://www.centrans-ccl.com/' },
   { code: 'ESL', cn: '阿联酋航运', en: 'EMIRATES SHIPPING LINE DMCEST', official: 'http://www.emiratesline.com/', tracking: 'http://www.emiratesline.com/' },
   { code: 'HEUNG-A', cn: '兴亚海运', en: 'Heung-A Shipping Co.,Ltd.', official: 'http://www.heungaline.com/', tracking: 'https://ebiz.heungaline.com/Tracking' },
   { code: 'HDSL', cn: '伊朗国航', en: 'Hafez Darya Shipping Lines Company.', official: 'http://www.hdslines.com/', tracking: 'http://www.hltsz.com.cn/cargotracking.php' },
-  { code: 'SINOKOR', cn: '长锦商船', en: 'Sinokor Merchant Marine Co., Ltd,', official: 'http://www.sinokor.co.kr/', tracking: 'http://www.sinokor.co.kr/' },
+  { code: 'SINOKOR', cn: '长锦商船', en: 'Sinokor Merchant Marine Co., Ltd,', official: 'http://www.sinokor.co.kr/', tracking: 'https://ebiz.sinokor.co.kr/Tracking' },
   { code: 'JINJIANG', cn: '锦江航运', en: 'SHANGHAI JINJIANG SHIPPING CO., LTD.', official: 'http://www.jjshipping.cn/', tracking: 'http://ejj.jjshipping.cn/cntrtracker' },
   { code: 'EAS', cn: '达通航运', en: 'EAS INTERNATIONAL SHIPPING CO., LTD.', official: 'http://www.easline.com/', tracking: 'http://www.easline.com/' },
   { code: 'SLS', cn: '海领船务', en: 'Sea Leads shipping', official: 'https://sea-lead.com/', tracking: 'https://sea-lead.com/' },
@@ -72,7 +72,7 @@ export const SHIPPING_LINES: ShippingLine[] = [
   { code: 'MSL', cn: '民生轮船', en: 'MINSHENG SHIPPING CO,.LTD.', official: 'http://www.mssco.net/', tracking: 'http://www.mssco.net/Eip/Svc/wfCargoTracking.aspx' },
   { code: 'ZHONGGU', cn: '中谷海运', en: 'zhonggu shipping', official: 'http://www.zhonggushipping.com/', tracking: 'http://dingcang.zhonggu56.com/views/CargoStrack/CargoStrack.jsp' },
   { code: 'CKL', cn: '天敬海运', en: 'CHUN KYUNG Shipping Co.,Ltd.', official: 'http://www.ckline.co.kr/', tracking: 'http://www.ckline.co.kr/' },
-  { code: 'ANL', cn: '澳洲航运', en: 'ANL CONTAINER LINE PTY LIMITED', official: 'http://www.anl.com.au/', tracking: 'http://www.anl.com.au/ebusiness/tracking' },
+  { code: 'ANL', cn: '澳洲航运', en: 'ANL CONTAINER LINE PTY LIMITED', official: 'https://www.anl.com.au/', tracking: 'https://www.anl.com.au/ebusiness/tracking' },
   { code: 'BENLINE', cn: '边航', en: 'BENLINE AGENCIES LTD', official: 'http://www.benlineagencies.com/', tracking: 'http://www.benlineagencies.com/' },
   { code: 'KLINE', cn: '川崎汽船', en: 'KAWASAKI KISEN KAISHA LTD', official: 'http://www.kline.com.cn/', tracking: 'http://ecom.kline.com/tracking' },
   { code: 'HANJIN', cn: '韩进海运', en: 'HANJIN SHIPPING CO., LTD.', official: 'http://www.hanjin.com/', tracking: 'http://www.hanjin.com/' },
@@ -82,7 +82,7 @@ export const SHIPPING_LINES: ShippingLine[] = [
   { code: 'SCL', cn: '比利时南航公司', en: 'Safmarine', official: 'https://www.safmarine.com/', tracking: 'https://www.safmarine.com/' },
   { code: 'WFL', cn: '永发航运', en: 'WIN-FAST LINE LTD.', official: 'http://www.win-fl.com/', tracking: 'http://www.win-fl.com/' },
   { code: 'VOLTA', cn: '瓦尔塔航运', en: 'Volta Container Line Private Limited', official: 'https://voltacontainerline.com/', tracking: 'https://tracking.voltacontainerline.com/tracking/' },
-  { code: 'FESCO', cn: '远东轮船', en: 'FAR-EASTERN SHIPPING CO.,LTD', official: 'http://www.fesco.com/', tracking: 'http://www.fesco.ru/en/index.html' },
+  { code: 'FESCO', cn: '远东轮船', en: 'FAR-EASTERN SHIPPING CO.,LTD', official: 'https://www.fesco.com/en/', tracking: 'https://my.fesco.com/en/tracking' },
   { code: 'CO-HEUNG', cn: '京汉海运', en: 'CO HEUNG SHIPPING CO., LTD.', official: 'http://www.heung-a.co.kr/', tracking: 'http://www.heung-a.co.kr/' },
   { code: 'DJS', cn: '东进商船', en: 'Dongjin Shipping co, Ltd', official: 'http://www.djship.co.kr/', tracking: 'http://www.djship.co.kr/' },
   { code: 'NOS', cn: '新东船务', en: 'NEW ORIENT LINES', official: '', tracking: '' },
@@ -160,7 +160,7 @@ export const SHIPPING_LINES: ShippingLine[] = [
   { code: 'REEL', cn: '瑞斯莱航运', en: 'Reel Shipping LLC', official: 'https://reelshipping.com/', tracking: 'https://reelshipping.com/' },
   { code: 'ELLERMAN', cn: '埃勒曼航运', en: 'Ellerman city liners', official: 'https://ellermanlines.com/', tracking: 'https://ellermanlines.com/' },
   { code: 'HAIAN', cn: '海安航运', en: 'Hai An Container Transport Company Limited', official: 'https://haiants.vn/', tracking: 'https://eservice.haiants.vn/' },
-  { code: 'NNSL', cn: '硕佳航运', en: 'NEW NEW SHIPPING LINE', official: 'https://newnewship.com/', tracking: 'https://newnewship.com/' },
+  { code: 'NNSL', cn: '硕佳航运', en: 'NEW NEW SHIPPING LINE', official: 'https://newnewship.com/', tracking: 'https://eb-ca.newnewship.com/cargoTrackingTwo' },
   { code: 'TURKON', cn: 'Turkon', en: 'Turkon line', official: 'https://www.turkon.com/', tracking: 'https://www.turkon.com/en/Container-Tracking.aspx' },
   { code: 'AST', cn: 'AST', en: 'Altera Shuttle Tankers L.L.C.', official: 'https://alterainfra.com/', tracking: 'https://alterainfra.com/' },
 ];
@@ -209,45 +209,153 @@ export interface IdentifyResult {
 
 /** 集装箱箱主代码（ISO 6346）→ 船司代码 */
 const CONTAINER_PREFIX_TO_CODE: Record<string, string> = {
-  MAEU: 'MSK', MRKU: 'MSK', MSKU: 'MSK',
-  MSCU: 'MSC',
-  CMAU: 'CMA',
+  MAEU: 'MSK', MRKU: 'MSK', MSKU: 'MSK', SUDU: 'MSK', MRSU: 'MSK', SEAU: 'MSK', PONU: 'MSK',
+  MSCU: 'MSC', MEDU: 'MSC', MSDU: 'MSC', MSMU: 'MSC', MSNU: 'MSC',
+  CMAU: 'CMA', CGMU: 'CMA', ECMU: 'CMA',
+  ANNU: 'ANL', ANLU: 'ANL',
+  CNCU: 'CNC',
   COSU: 'COSCO', CBHU: 'COSCO', CCLU: 'COSCO', CSNU: 'COSCO',
-  EGHU: 'EMC', EGSU: 'EMC',
-  ONEU: 'ONE', NYKU: 'ONE', MOLU: 'ONE',
-  OOLU: 'OOCL', GLDU: 'OOCL',
-  HLCU: 'HPL', HXLU: 'HPL',
-  HDMU: 'HMM',
-  YMLU: 'YML',
-  ZIMU: 'ZIM',
-  WHLU: 'WHL',
-  PILU: 'PIL',
-  SITU: 'SITC',
+  EGHU: 'EMC', EGSU: 'EMC', EMCU: 'EMC', EISU: 'EMC',
+  ONEU: 'ONE', NYKU: 'ONE', MOLU: 'ONE', KKFU: 'ONE',
+  OOLU: 'OOCL', GLDU: 'OOCL', OOCU: 'OOCL',
+  HLCU: 'HPL', HXLU: 'HPL', HLXU: 'HPL', UACU: 'HPL', HLBU: 'HPL', HAMU: 'HPL',
+  HDMU: 'HMM', HMMU: 'HMM',
+  YMLU: 'YML', YMMU: 'YML',
+  ZIMU: 'ZIM', ZCSU: 'ZIM',
+  WHLU: 'WHL', WHSU: 'WHL',
+  PILU: 'PIL', PCIU: 'PIL',
+  SITU: 'SITC', ESPU: 'ESL',
   KMTU: 'KMTC',
-  TRLU: 'TSL',
+  TSLU: 'TSL', TLXU: 'TSL', TSTU: 'TSL', TSSU: 'TSL',
+  FESU: 'FESCO', FCCU: 'FESCO',
   RCLU: 'RCL',
-  APLU: 'APL',
+  APLU: 'APL', APZU: 'APL', APHU: 'APL', APRU: 'APL', APIU: 'APL',
+  SLGU: 'SLG',
+  NNSU: 'NNSL',
+  MATU: 'MATSON',
+  SMCU: 'SML', CULU: 'CUL',
+  SKHU: 'SINOKOR', SKLU: 'SINOKOR', SKRU: 'SINOKOR',
+  HALU: 'HEUNG-A', HLHU: 'HEUNG-A',
 };
 
 /** 海运提单号前缀（SCAC 惯例）→ 船司代码 */
 const BL_PREFIX_TO_CODE: Record<string, string> = {
-  MAEU: 'MSK',
-  MSCU: 'MSC',
-  CMDU: 'CMA',
+  MAEU: 'MSK', MRKU: 'MSK', SUDU: 'MSK',
+  MSCU: 'MSC', MEDU: 'MSC', MSDU: 'MSC',
+  CMDU: 'CMA', CMAU: 'CMA',
+  ANNU: 'ANL', ANLU: 'ANL',
+  CNCU: 'CNC',
   COSU: 'COSCO',
-  EGHU: 'EMC', EGLV: 'EMC',
-  ONEY: 'ONE',
+  EGHU: 'EMC', EGLV: 'EMC', EMCU: 'EMC',
+  ONEY: 'ONE', ONEU: 'ONE',
   OOLU: 'OOCL',
-  HLCU: 'HPL',
-  HDMU: 'HMM',
-  YMLU: 'YML',
+  HLCU: 'HPL', HLXU: 'HPL',
+  HDMU: 'HMM', HMMU: 'HMM',
+  YMLU: 'YML', YMJA: 'YML', YMJM: 'YML',
   ZIMU: 'ZIM',
-  WHLU: 'WHL',
-  SITU: 'SITC',
-  APLU: 'APL',
+  WHLU: 'WHL', WHLC: 'WHL',
+  PILU: 'PIL', PCIU: 'PIL',
+  SITU: 'SITC', SITG: 'SITC', EMIV: 'ESL',
+  APLU: 'APL', APZU: 'APL',
+  SEHP: 'SLG', SLGS: 'SLG', SLGU: 'SLG',
+  NEWX: 'NNSL', NNSP: 'NNSL', NNSL: 'NNSL', NNSU: 'NNSL',
   KMTU: 'KMTC',
-  TRLU: 'TSL',
+  TXZJ: 'TSL', TSYN: 'TSL', TSLU: 'TSL', TLXU: 'TSL', TSTU: 'TSL', TSSU: 'TSL',
+  FESO: 'FESCO', FESU: 'FESCO',
+  RCLU: 'RCL',
+  MATS: 'MATSON', MATU: 'MATSON',
+  CULU: 'CUL',
+  SMLM: 'SML', SNKO: 'SINOKOR', HASL: 'HEUNG-A',
 };
+
+/** 达飞（CMA CGM）常见起运港/办事处 3 位字母提单前缀（如 SHZ8837251E） */
+const CMA_BL_PORT_PREFIXES = new Set([
+  'SHZ', 'SZX', 'SHA', 'NGB', 'XMN', 'QIN', 'QDA', 'TAO', 'TJG', 'TXG',
+  'CAN', 'GZG', 'HKG', 'FOC', 'DAL', 'DLC', 'LYG', 'WUH', 'CHQ', 'NKG',
+  'YAT', 'ZJG', 'SIN', 'PUS', 'KHH', 'TPE', 'SGN', 'HPH', 'BKK', 'LCH',
+  'PKG', 'JKT', 'MNL', 'SUB', 'RTM', 'HAM', 'FXT', 'SOU', 'LHV', 'ANR',
+  'NYC', 'LAX', 'LGB', 'SAV', 'HOU', 'HBG', 'CEI',
+]);
+
+export const TOP_SHIPPING_CODES = ['CMA', 'COSCO', 'MSK', 'MSC', 'EMC', 'ONE', 'OOCL', 'HPL', 'YML', 'ZIM'];
+
+export function getTopShippingLines(): ShippingLine[] {
+  return TOP_SHIPPING_CODES
+    .map((code) => lineByCode(code))
+    .filter((line): line is ShippingLine => line !== null);
+}
+
+export interface DirectTrackLink {
+  url: string;
+  /** true 表示 URL 已带入单号可直接查看；false 表示官网不支持 URL 预填，应先复制单号再打开 */
+  prefilled: boolean;
+}
+
+export function buildCarrierTrackUrl(
+  line: ShippingLine,
+  trackingNumber: string,
+  kind: TrackingNumberKind = 'sea-bl',
+): DirectTrackLink | null {
+  const enc = encodeURIComponent(trackingNumber.trim().replace(/[\s-]/g, '').toUpperCase());
+  if (!enc) {
+    return line.tracking ? { url: line.tracking, prefilled: false } : null;
+  }
+  if (kind === 'sea-container') {
+    if (line.code === 'SML') return { url: line.tracking + '?sessLocale=en&trakNoTpCdParam=C&trakNoParam=' + enc, prefilled: true };
+    if (line.code === 'SINOKOR' || line.code === 'HEUNG-A') return { url: line.tracking + '?cntrno=' + enc, prefilled: true };
+  }
+  switch (line.code) {
+    case 'CMA':
+      return { url: `https://www.cma-cgm.com/ebusiness/tracking/search?Reference=${enc.replace(/^CMDU(?=[A-Z0-9]{9,}$)/, '')}`, prefilled: true };
+    case 'ANL':
+      return { url: `https://www.anl.com.au/ebusiness/tracking/search?Reference=${enc.replace(/^(?:ANNU|ANLU)(?=[A-Z0-9]{9,}$)/, '')}`, prefilled: true };
+    case 'CNC':
+      return { url: `https://www.cnc-line.com/ebusiness/tracking/search?Reference=${enc.replace(/^CNCU(?=[A-Z0-9]{9,}$)/, '')}`, prefilled: true };
+    case 'APL':
+      return { url: `https://www.apl.com/ebusiness/tracking/search?Reference=${enc.replace(/^(?:APLU|APZU)(?=[A-Z0-9]{9,}$)/, '')}`, prefilled: true };
+    case 'SLG':
+      return { url: `https://www.slg-shipping.com/#/home/tracking?blNo=${enc}`, prefilled: true };
+    case 'TSL':
+      return {
+        url: `${line.tracking}?nowmenu=${kind === 'sea-container' ? 'search_by_container_number' : 'search_by_bl_number'}`,
+        prefilled: false,
+      };
+    case 'MSK':
+      return { url: `https://www.maersk.com/tracking/${enc.replace(/^MAEU(?=\d{9}$)/, '')}`, prefilled: true };
+    case 'COSCO':
+      return {
+        url: `https://elines.coscoshipping.com/ebusiness/cargoTracking?trackingType=${kind === 'sea-container' ? 'CONTAINER' : 'BILLOFLADING'}&number=${enc}`,
+        prefilled: true,
+      };
+    case 'MSC':
+      return { url: `https://www.msc.com/en/track-a-shipment?trackingNumber=${enc}`, prefilled: true };
+    case 'ZIM':
+      return { url: `https://www.zim.com/tools/track-a-shipment?consnumber=${enc}`, prefilled: true };
+    default:
+      return line.tracking ? { url: line.tracking, prefilled: false } : null;
+  }
+}
+
+export function buildExpressTrackUrl(carrierLabel: string | null, trackingNumber: string): DirectTrackLink | null {
+  const enc = encodeURIComponent(trackingNumber.trim().replace(/[\s-]/g, '').toUpperCase());
+  if (!enc) return null;
+  switch (carrierLabel) {
+    case 'UPS':
+      return { url: `https://www.ups.com/track?tracknum=${enc}`, prefilled: true };
+    case 'DPD UK':
+      return { url: `https://track.dpd.co.uk/search?reference=${enc}`, prefilled: true };
+    case 'Royal Mail':
+      return { url: `https://www.royalmail.com/track-your-item#/tracking-results/${enc}`, prefilled: true };
+    default:
+      return null;
+  }
+}
+
+export function build17TrackWebUrl(numbers: string[], cacheBust?: number): string {
+  const encoded = numbers.map((n) => encodeURIComponent(n)).join(',');
+  const query = cacheBust != null ? `?t=${cacheBust}` : '';
+  return `https://t.17track.net/zh-cn${query}#nums=${encoded}`;
+}
 
 function lineByCode(code: string): ShippingLine | null {
   return SHIPPING_LINES.find((line) => line.code === code) ?? null;
@@ -258,14 +366,20 @@ function identifyNormalized(value: string): IdentifyResult {
   if (!normalized) {
     return { kind: 'unknown', normalized, line: null, carrierLabel: null, kindLabel: '未识别' };
   }
-  // 快递：UPS 起头 1Z、EMS 的 E+字母+9位+CN
+  // 1. 快递 UPS：1Z 起头
   if (/^1Z[0-9A-Z]{10,16}$/.test(normalized)) {
     return { kind: 'express', normalized, line: null, carrierLabel: 'UPS', kindLabel: '快递单号（UPS）' };
   }
-  if (/^E[A-Z]\d{9}CN$/.test(normalized)) {
-    return { kind: 'express', normalized, line: null, carrierLabel: 'EMS', kindLabel: '快递单号（EMS）' };
+  // 2. 国际邮政 / EMS / Royal Mail（UPU S10 标准：2 字母 + 9 数字 + 2 字母国家码）
+  if (/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(normalized)) {
+    const carrierLabel = normalized.endsWith('GB') ? 'Royal Mail' : '国际邮政 / EMS';
+    return { kind: 'express', normalized, line: null, carrierLabel, kindLabel: `快递单号（${carrierLabel}）` };
   }
-  // 海运集装箱：4 字母箱主代码 + 7 位数字（含校验位）
+  // 3. DPD UK（14 位且 1550 开头）
+  if (/^1550\d{10}$/.test(normalized)) {
+    return { kind: 'express', normalized, line: null, carrierLabel: 'DPD UK', kindLabel: '快递单号（DPD UK）' };
+  }
+  // 4. 海运集装箱（ISO 6346）：4 字母箱主代码 + 7 位数字（含校验位）
   if (/^[A-Z]{4}\d{7}$/.test(normalized)) {
     const line = lineByCode(CONTAINER_PREFIX_TO_CODE[normalized.slice(0, 4)] ?? '');
     return {
@@ -276,18 +390,37 @@ function identifyNormalized(value: string): IdentifyResult {
       kindLabel: line ? `海运集装箱（${line.cn || line.en}）` : '海运集装箱',
     };
   }
-  // 海运提单：字母前缀 + 6~12 位数字
-  if (/^[A-Z]{4}\d{6,12}$/.test(normalized)) {
+  if (/^CUL[A-Z]{3,4}\d{7,9}$/.test(normalized)) {
+    return { kind: 'sea-bl', normalized, line: lineByCode('CUL'), carrierLabel: null, kindLabel: '中联航运提单或订舱号' };
+  }
+  // 5. 海运提单（4 字母 SCAC 前缀 + 字母数字尾号，至少 5 位数字）
+  if (/^[A-Z]{4}[A-Z0-9]{6,16}$/.test(normalized)) {
+    const tail = normalized.slice(4);
+    const digitCount = (tail.match(/\d/g) ?? []).length;
     const line = lineByCode(BL_PREFIX_TO_CODE[normalized.slice(0, 4)] ?? '');
+    if (digitCount >= 5 && (line || /^\d{6,12}$/.test(tail))) {
+      return {
+        kind: 'sea-bl',
+        normalized,
+        line,
+        carrierLabel: null,
+        kindLabel: line ? `海运提单（${line.cn || line.en}）` : '海运提单',
+      };
+    }
+  }
+  // 6. 达飞（CMA CGM）3 位港口代码前缀提单（如 SHZ8837251E）
+  const cmaMatch = normalized.match(/^([A-Z]{3})\d{6,8}[A-Z]{0,2}$/);
+  if (cmaMatch && CMA_BL_PORT_PREFIXES.has(cmaMatch[1])) {
+    const line = lineByCode('CMA');
     return {
       kind: 'sea-bl',
       normalized,
       line,
       carrierLabel: null,
-      kindLabel: line ? `海运提单（${line.cn || line.en}）` : '海运提单',
+      kindLabel: '海运提单（达飞轮船）',
     };
   }
-  // 空运主单 MAWB：3 位航司代码 + 8 位数字，共 11 位
+  // 7. 空运主单 MAWB：3 位航司代码 + 8 位数字，共 11 位
   if (/^\d{11}$/.test(normalized)) {
     return { kind: 'air-mawb', normalized, line: null, carrierLabel: null, kindLabel: '空运主运单（MAWB）' };
   }
