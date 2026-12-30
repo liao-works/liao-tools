@@ -61,6 +61,11 @@
 .lt-avatar {border-radius:50%;width:34px;height:34px;font-size:14px}
 .lt-content {flex:1;min-height:0;overflow:auto;padding:26px clamp(18px,2.3vw,38px) 38px;overscroll-behavior:contain}
 .lt-content > * {width:100%;max-width:1500px;margin-inline:auto}
+.lt-keepalive-pane {width:100%;max-width:1500px;margin-inline:auto}
+.lt-keepalive-pane--full {height:100%}
+.lt-keepalive-pane > .lt-feature {margin-inline:auto}
+.lt-nav-spinner {margin-left:auto;flex:0 0 auto;color:var(--primary)}
+.lt-sidebar--collapsed .lt-nav-spinner {position:absolute;top:6px;right:6px;margin-left:0}
 .lt-mobile-menu,.lt-mobile-scrim {display:none}
 .lt-kicker {display:inline-flex;align-items:center;font-size:11px;letter-spacing:.115em;font-weight:800;color:var(--primary-fg)}
 .lt-hero {position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;min-height:280px;border:1px solid #eadbd3;border-radius:16px;background:linear-gradient(108deg,var(--card) 10%,var(--lt-warm) 100%);padding:38px 38px;box-shadow:0 7px 34px rgb(122 65 37 / 4%)}

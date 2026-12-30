@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Boxes,
@@ -20,7 +21,10 @@ import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FileOpenDialog } from '@/components/common/FileOpenDialog';
+import { useIsPageActiveRef } from '@/components/layout/PageActiveContext';
+import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import {
   CBM_PRESETS,
@@ -84,6 +88,11 @@ export function CbmPage() {
   const [loadResult, setLoadResult] = useState<CbmLoadingResult | null>(null);
 
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isActiveRef = useIsPageActiveRef();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const updateTask = useBackgroundTaskStore((s) => s.updateTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
 
   const divisor = preset === 'custom'
     ? (Number(customDivisor) > 0 ? Number(customDivisor) : 6000)
@@ -183,20 +192,34 @@ export function CbmPage() {
     setBatchLoading(true);
     setProgress(0);
     setBatchResult(null);
+    startTask({
+      id: 'cbm-batch',
+      label: '体积批量试算',
+      route: '/cbm',
+      progress: 0,
+    });
     try {
       const data = await cbmApi.calcBatch(filePath, { lengthUnit, weightUnit, divisor }, (current, total) => {
+        const pct = total > 0 ? Math.round((current / total) * 100) : 0;
         setProgress(total > 0 ? (current / total) * 100 : 0);
+        updateTask('cbm-batch', { progress: pct, detail: `${current}/${total}` });
       });
       setBatchResult(data);
-      if (data.outputPath) setShowResultFileDialog(true);
+      if (data.outputPath && isActiveRef.current) setShowResultFileDialog(true);
       toast({
         title: '试算完成',
         description: `成功 ${data.success} 行，失败 ${data.failed} 行`,
+        action: !isActiveRef.current ? (
+          <ToastAction altText="查看结果" onClick={() => navigate('/cbm')}>
+            查看结果
+          </ToastAction>
+        ) : undefined,
       });
     } catch (error) {
       console.error('批量试算失败:', error);
       toast({ title: '批量试算失败', description: queryErrorMessage(error), variant: 'destructive' });
     } finally {
+      finishTask('cbm-batch');
       setBatchLoading(false);
     }
   };

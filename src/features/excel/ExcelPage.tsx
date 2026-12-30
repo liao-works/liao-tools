@@ -1,6 +1,8 @@
 import { FeatureHeader } from '@/components/layout/FeatureHeader';
 import { TutorialLink } from '@/components/common/TutorialLink';
+import { useIsPageActiveRef } from '@/components/layout/PageActiveContext';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import { withUsage } from '@/lib/api/usage';
@@ -9,7 +11,9 @@ import { Card } from '@/components/ui/card';
 import { ProcessConfigPanel } from './components/ProcessConfigPanel';
 import { ProcessLogPanel } from './components/ProcessLogPanel';
 import { FileOpenDialog } from '@/components/common/FileOpenDialog';
+import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { getFileName } from '@/lib/file-opener';
 import type { ProcessType, ProcessRequest, ProcessResponse } from '@/lib/api/excel';
 import { ProcessTypeLabels } from '@/lib/api/excel';
@@ -26,6 +30,10 @@ export function ExcelPage() {
   const [showFileDialog, setShowFileDialog] = useState(false);
   const [outputFilePath, setOutputFilePath] = useState<string>('');
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isActiveRef = useIsPageActiveRef();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
 
   const handleSelectFile = async () => {
     try {
@@ -67,6 +75,11 @@ export function ExcelPage() {
     setLogs([]);
     setErrorMessage('');
     setCompletedPath('');
+    startTask({
+      id: 'excel-process',
+      label: 'Excel 拆分',
+      route: '/excel',
+    });
 
     try {
       // 获取配置
@@ -88,11 +101,18 @@ export function ExcelPage() {
       if (result.success) {
         setCompletedPath(result.output_path);
         setOutputFilePath(result.output_path);
-        setShowFileDialog(true);
+        if (isActiveRef.current) {
+          setShowFileDialog(true);
+        }
         
         toast({
           title: '处理完成',
           description: 'Excel 文件处理完成',
+          action: !isActiveRef.current ? (
+            <ToastAction altText="查看结果" onClick={() => navigate('/excel')}>
+              查看结果
+            </ToastAction>
+          ) : undefined,
         });
       } else {
         setErrorMessage(result.message || '处理失败，请检查文件配置。');
@@ -111,6 +131,7 @@ export function ExcelPage() {
         variant: 'destructive',
       });
     } finally {
+      finishTask('excel-process');
       setProcessing(false);
     }
   };

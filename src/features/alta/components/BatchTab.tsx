@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Upload, Download, Loader2, FileSpreadsheet, CheckCircle2, ShieldAlert, AlertTriangle, X, FileCheck2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { FileOpenDialog } from '@/components/common/FileOpenDialog';
+import { useIsPageActiveRef } from '@/components/layout/PageActiveContext';
 import { altaApi } from '@/lib/api/alta';
 import { getFileName } from '@/lib/file-opener';
 import type { AltaBatchResult } from '@/types';
+import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { open, save } from '@tauri-apps/plugin-dialog';
 
 const MATCH_OPTIONS = [
@@ -31,6 +35,10 @@ export function BatchTab({ onSwitchToManage }: BatchTabProps) {
   const [showTemplateFileDialog, setShowTemplateFileDialog] = useState(false);
   const [templateFilePath, setTemplateFilePath] = useState<string>('');
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isActiveRef = useIsPageActiveRef();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
 
   const handleSelectFile = async () => {
     try {
@@ -63,19 +71,29 @@ export function BatchTab({ onSwitchToManage }: BatchTabProps) {
     setProcessing(true);
     setResult(null);
     setErrorMessage('');
+    startTask({
+      id: 'alta-batch',
+      label: '禁运批量筛查',
+      route: '/alta?tab=batch',
+    });
 
     try {
       const data = await altaApi.batchProcess(filePath, matchLength);
       setResult(data);
       
-      // 如果有输出文件，显示对话框
-      if (data.output_path) {
+      // 仅在当前页签可见时自动弹窗
+      if (data.output_path && isActiveRef.current) {
         setShowResultFileDialog(true);
       }
       
       toast({
         title: '处理完成',
         description: `成功处理 ${data.total} 条记录，其中 ${data.forbidden} 条禁运`,
+        action: !isActiveRef.current ? (
+          <ToastAction altText="查看结果" onClick={() => navigate('/alta?tab=batch')}>
+            查看结果
+          </ToastAction>
+        ) : undefined,
       });
     } catch (error: any) {
       console.error('处理失败:', error);
@@ -104,6 +122,7 @@ export function BatchTab({ onSwitchToManage }: BatchTabProps) {
         });
       }
     } finally {
+      finishTask('alta-batch');
       setProcessing(false);
     }
   };

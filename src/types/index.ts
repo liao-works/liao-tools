@@ -158,6 +158,17 @@ export interface TaxTariff {
   similarity?: number;
 }
 
+export type TaxBatchCodeStatus = 'found' | 'not_found' | 'invalid' | 'blank';
+
+export interface TaxBatchCodeItem {
+  index: number;
+  input: string;
+  normalizedCode?: string | null;
+  status: TaxBatchCodeStatus;
+  message?: string | null;
+  tariff?: TaxTariff | null;
+}
+
 /** 服务端数据变动摘要（更新前预览） */
 export interface DataChanges {
   version: string | null;
@@ -275,6 +286,7 @@ export interface RevCalBatchResult {
   total: number;
   success: number;
   failed: number;
+  cancelled?: boolean;
   results: RevCalQueryResult[];
 }
 

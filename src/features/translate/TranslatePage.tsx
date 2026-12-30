@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { History, Languages, Settings2, SquarePen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FeatureHeader } from '@/components/layout/FeatureHeader';
+import { useIsPageActive, useIsPageActiveRef } from '@/components/layout/PageActiveContext';
 import { TutorialLink } from '@/components/common/TutorialLink';
 import { translateApi } from '@/lib/api/translate';
+import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/hooks/use-toast';
+import { useBackgroundTaskStore } from '@/stores/background-task-store';
 import { detectSourceLang, LanguageSelect, langLabel } from './components/LanguageSelect';
 import { ToneSelector } from './components/ToneSelector';
 import { Workbench } from './components/Workbench';
@@ -16,6 +19,11 @@ import type { HistoryEntry, ProviderStatus, TonePreset, TranslateEvent, Translat
 
 export function TranslatePage() {
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const isActive = useIsPageActive();
+  const isActiveRef = useIsPageActiveRef();
+  const startTask = useBackgroundTaskStore((s) => s.startTask);
+  const finishTask = useBackgroundTaskStore((s) => s.finishTask);
   const [mode, setMode] = useState<TranslateMode>('translate');
   const [tone, setTone] = useState<TonePreset>('natural');
   const [customNote, setCustomNote] = useState('');
@@ -46,19 +54,26 @@ export function TranslatePage() {
     return () => { alive = false; };
   }, []);
 
-  // 首页「最近翻译」点击回填：带原文译文与模式进入本页
+  // 首页「最近翻译」点击回填：带原文译文与模式进入本页（保活后每次切回都需检测）
   const location = useLocation();
   useEffect(() => {
+    if (!isActive) return;
     const restore = (location.state as { restore?: HistoryEntry } | null)?.restore;
     if (!restore) return;
-    setInput(restore.sourceText);
-    setOutput(restore.resultText);
-    setMode(restore.mode);
-    if (restore.targetLang && restore.targetLang !== 'auto') setTargetLang(restore.targetLang);
-    if (restore.tone) setTone(restore.tone);
-    window.history.replaceState({}, ''); // 清掉路由状态，避免之后进出页面反复回填
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (runningRef.current) {
+      toast({
+        title: '当前正在生成结果',
+        description: '请等待后台任务完成或停止后再回填历史记录',
+      });
+    } else {
+      setInput(restore.sourceText);
+      setOutput(restore.resultText);
+      setMode(restore.mode);
+      if (restore.targetLang && restore.targetLang !== 'auto') setTargetLang(restore.targetLang);
+      if (restore.tone) setTone(restore.tone);
+    }
+    navigate(location.pathname, { replace: true, state: null });
+  }, [isActive, location.state, location.pathname, navigate, toast]);
 
   const providerReady = !!status && !!status[status.activeProvider]?.configured;
 
@@ -92,20 +107,39 @@ export function TranslatePage() {
       } else if (event.type === 'done') {
         runningRef.current = false;
         setRunning(false);
+        finishTask('translate-run');
         setHistoryVersion((v) => v + 1);
+        if (!isActiveRef.current) {
+          const doneTitle = mode === 'translate' ? '翻译已完成' : mode === 'polish' ? '润色已完成' : '邮件解读已完成';
+          toast({
+            title: doneTitle,
+            action: (
+              <ToastAction altText="查看结果" onClick={() => navigate('/translate')}>
+                查看结果
+              </ToastAction>
+            ),
+          });
+        }
       } else {
         const wasRunning = runningRef.current;
         runningRef.current = false;
         setRunning(false);
+        finishTask('translate-run');
         setError(event.message);
         // 手动停止后迟到的错误不再打扰
         if (wasRunning) toast({ title: '翻译失败', description: event.message, variant: 'destructive' });
       }
     };
+    const taskLabel = mode === 'translate' ? '翻译生成中' : mode === 'polish' ? '润色生成中' : '邮件解读中';
     setOutput('');
     setError(null);
     setRunning(true);
     runningRef.current = true;
+    startTask({
+      id: 'translate-run',
+      label: taskLabel,
+      route: '/translate',
+    });
     try {
       await translateApi.run({
         mode,
@@ -119,27 +153,29 @@ export function TranslatePage() {
     } catch (e) {
       runningRef.current = false;
       setRunning(false);
+      finishTask('translate-run');
       const message = typeof e === 'string' ? e : '发起请求失败';
       setError(message);
       toast({ title: '翻译失败', description: message, variant: 'destructive' });
     }
-  }, [input, sourceLang, targetLang, mode, tone, customNote, customPromptOn, customSystemPrompt, providerReady, toast]);
+  }, [input, sourceLang, targetLang, mode, tone, customNote, customPromptOn, customSystemPrompt, providerReady, toast, startTask, finishTask, isActiveRef, navigate]);
 
   const stop = useCallback(() => {
     void translateApi.abort();
     runningRef.current = false;
     setRunning(false);
-  }, []);
+    finishTask('translate-run');
+  }, [finishTask]);
 
-  // Esc 中止（弹窗打开时交给弹窗自己处理）
+  // Esc 中止（仅在本页可见且无弹窗时生效）
   useEffect(() => {
-    if (!running || providerOpen || historyOpen) return;
+    if (!isActive || !running || providerOpen || historyOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') stop();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [running, providerOpen, historyOpen, stop]);
+  }, [isActive, running, providerOpen, historyOpen, stop]);
 
   const switchMode = (value: TranslateMode) => {
     if (runningRef.current) stop(); // 不让旧流串进新模式
